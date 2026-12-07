@@ -3842,6 +3842,331 @@ evenesce.Paragraph = function(p278, p279)
 		end
 	}
 end
+evenesce.ESPPreview = function(Self, Params)
+	Params = Params or {}
+
+	local ESPPreview = {
+		Name = Params.Name or "Character Preview",
+		Window = Self,
+		Player = nil,
+		Spinning = false,
+		Items = {}
+	}
+
+	local BottomHeight = 34
+	local Items = {}
+
+	-- Main container (right side of window)
+	Items.ESPPreview = evenesce:Create("Frame", {
+		Parent = Self.Items.MainFrame.Instance,
+		Position = UDim2.new(1, 14, 0, 0),
+		Size = UDim2.fromOffset(215, 290),
+		BorderSizePixel = 0,
+		BackgroundColor3 = evenesce.Theme.Section,
+		ClipsDescendants = true
+	})
+	Items.ESPPreview:AddToTheme({ BackgroundColor3 = "Section" })
+
+	evenesce:Create("UICorner", {
+		Parent = Items.ESPPreview.Instance,
+		CornerRadius = UDim.new(0, 12)
+	})
+
+	evenesce:Create("UIStroke", {
+		Parent = Items.ESPPreview.Instance,
+		Color = evenesce.Theme.Line,
+		Thickness = 1,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	}):AddToTheme({ Color = "Line" })
+
+	-- Top bar
+	Items.Top = evenesce:Create("Frame", {
+		Parent = Items.ESPPreview.Instance,
+		Size = UDim2.new(1, 0, 0, 36),
+		BorderSizePixel = 0,
+		BackgroundColor3 = evenesce.Theme.Element
+	})
+	Items.Top:AddToTheme({ BackgroundColor3 = "Element" })
+
+	evenesce:Create("UICorner", {
+		Parent = Items.Top.Instance,
+		CornerRadius = UDim.new(0, 12)
+	})
+
+	-- Fill bottom of top bar so corners only show on top
+	evenesce:Create("Frame", {
+		Parent = Items.Top.Instance,
+		Position = UDim2.new(0, 0, 1, -12),
+		Size = UDim2.new(1, 0, 0, 12),
+		BorderSizePixel = 0,
+		BackgroundColor3 = evenesce.Theme.Element
+	}):AddToTheme({ BackgroundColor3 = "Element" })
+
+	Items.Text = evenesce:Create("TextLabel", {
+		Parent = Items.Top.Instance,
+		FontFace = evenesce.Font,
+		TextSize = 14,
+		TextColor3 = evenesce.Theme.Text,
+		Text = ESPPreview.Name,
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(14, 0),
+		Size = UDim2.new(1, -28, 1, 0),
+		TextXAlignment = Enum.TextXAlignment.Left
+	})
+	Items.Text:AddToTheme({ TextColor3 = "Text" })
+
+	-- Viewport area
+	Items.ViewportBackground = evenesce:Create("TextButton", {
+		Parent = Items.ESPPreview.Instance,
+		Text = "",
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(0, 36),
+		Size = UDim2.new(1, 0, 1, -(36 + BottomHeight)),
+		BorderSizePixel = 0
+	})
+
+	Items.Viewport = evenesce:Create("ViewportFrame", {
+		Parent = Items.ViewportBackground.Instance,
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		BorderSizePixel = 0,
+		Ambient = Color3.fromRGB(170, 170, 170),
+		LightColor = Color3.fromRGB(255, 255, 255)
+	})
+
+	-- Bottom bar
+	Items.Bottom = evenesce:Create("Frame", {
+		Parent = Items.ESPPreview.Instance,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, BottomHeight),
+		BorderSizePixel = 0,
+		BackgroundColor3 = evenesce.Theme.Element
+	})
+	Items.Bottom:AddToTheme({ BackgroundColor3 = "Element" })
+
+	evenesce:Create("UICorner", {
+		Parent = Items.Bottom.Instance,
+		CornerRadius = UDim.new(0, 12)
+	})
+
+	evenesce:Create("Frame", {
+		Parent = Items.Bottom.Instance,
+		Size = UDim2.new(1, 0, 0, 12),
+		BorderSizePixel = 0,
+		BackgroundColor3 = evenesce.Theme.Element
+	}):AddToTheme({ BackgroundColor3 = "Element" })
+
+	-- Spin toggle (custom native style)
+	local SpinToggle = evenesce:Create("TextButton", {
+		Parent = Items.Bottom.Instance,
+		Text = "",
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		BorderSizePixel = 0
+	})
+
+	local SpinLabel = evenesce:Create("TextLabel", {
+		Parent = SpinToggle.Instance,
+		FontFace = evenesce.Font,
+		TextSize = 13,
+		TextColor3 = evenesce.Theme.Text,
+		Text = "Spin",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(14, 0),
+		Size = UDim2.new(1, -50, 1, 0),
+		TextXAlignment = Enum.TextXAlignment.Left
+	})
+	SpinLabel:AddToTheme({ TextColor3 = "Text" })
+
+	local SpinBox = evenesce:Create("Frame", {
+		Parent = SpinToggle.Instance,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -14, 0.5, 0),
+		Size = UDim2.fromOffset(18, 18),
+		BorderSizePixel = 0,
+		BackgroundColor3 = evenesce.Theme.ElementAlt
+	})
+	SpinBox:AddToTheme({ BackgroundColor3 = "ElementAlt" })
+
+	evenesce:Create("UICorner", {
+		Parent = SpinBox.Instance,
+		CornerRadius = UDim.new(0, 4)
+	})
+
+	evenesce:Create("UIStroke", {
+		Parent = SpinBox.Instance,
+		Color = evenesce.Theme.Line,
+		Thickness = 1
+	}):AddToTheme({ Color = "Line" })
+
+	local SpinCheck = evenesce:Create("Frame", {
+		Parent = SpinBox.Instance,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(10, 10),
+		BorderSizePixel = 0,
+		BackgroundColor3 = evenesce.Theme.Accent,
+		Visible = false
+	})
+	SpinCheck:AddToTheme({ BackgroundColor3 = "Accent" })
+
+	evenesce:Create("UICorner", {
+		Parent = SpinCheck.Instance,
+		CornerRadius = UDim.new(0, 3)
+	})
+
+	local function SetSpinVisual(State)
+		SpinCheck.Instance.Visible = State
+		ESPPreview.Spinning = State
+	end
+
+	SpinToggle:Connect("MouseButton1Click", function()
+		SetSpinVisual(not ESPPreview.Spinning)
+	end)
+
+	ESPPreview.Items = Items
+
+	-- ==================== Viewport Logic ====================
+	local Viewport = Items.Viewport
+	local ViewportCamera = Instance.new("Camera")
+	Viewport.Instance.CurrentCamera = ViewportCamera
+	ViewportCamera.CameraType = Enum.CameraType.Scriptable
+	ViewportCamera.Parent = Viewport.Instance
+
+	local ViewportModel
+	local Zoom = 6
+	local MinZoom, MaxZoom = 2.8, 16
+	local Yaw = math.rad(180)
+	local Pitch = 0
+	local YawVelocity, PitchVelocity = 0, 0
+	local Damping = 0.955
+	local Sensitivity = 0.65
+	local SpinSpeed = math.rad(42)
+	local IsRotating = false
+	local LastPosition
+
+	local function ClampPitch(v)
+		return math.clamp(v, math.rad(-75), math.rad(75))
+	end
+
+	local function UpdateCamera()
+		ViewportCamera.CFrame = CFrame.new(Vector3.new(0, 1.55, Zoom), Vector3.new(0, 1.15, 0))
+	end
+
+	local function SetupModel(Character)
+		if ViewportModel then
+			ViewportModel:Destroy()
+			ViewportModel = nil
+		end
+		if not Character then return end
+
+		Character.Archivable = true
+		ViewportModel = Character:Clone()
+		Character.Archivable = false
+
+		for _, v in ViewportModel:GetDescendants() do
+			if v:IsA("LocalScript") or v:IsA("Script") then
+				v:Destroy()
+			elseif v:IsA("BasePart") then
+				v.Anchored = true
+				v.CanCollide = false
+			end
+		end
+
+		local HRP = ViewportModel:FindFirstChild("HumanoidRootPart")
+		if HRP then
+			ViewportModel.PrimaryPart = HRP
+			ViewportModel:SetPrimaryPartCFrame(CFrame.Angles(0, math.rad(180), 0) + Vector3.new(0, 1.4, 0))
+		end
+
+		ViewportModel.Parent = Viewport.Instance
+		ESPPreview.Player = ViewportModel
+		UpdateCamera()
+	end
+
+	-- Load character
+	if LocalPlayer.Character then
+		SetupModel(LocalPlayer.Character)
+	end
+	evenesce:Connect(LocalPlayer.CharacterAdded, function(char)
+		task.wait(0.35)
+		SetupModel(char)
+	end)
+
+	-- Drag to rotate
+	Items.ViewportBackground:Connect("InputBegan", function(Input)
+		if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
+			IsRotating = true
+			LastPosition = Input.Position
+		end
+	end)
+
+	Items.ViewportBackground:Connect("InputEnded", function(Input)
+		if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
+			IsRotating = false
+		end
+	end)
+
+	Items.ViewportBackground:Connect("InputChanged", function(Input)
+		if (Input.UserInputType == Enum.UserInputType.MouseMovement or Input.UserInputType == Enum.UserInputType.Touch) and IsRotating and LastPosition then
+			local Delta = Input.Position - LastPosition
+			Yaw = Yaw - math.rad(Delta.X * Sensitivity)
+			Pitch = ClampPitch(Pitch - math.rad(Delta.Y * Sensitivity))
+			YawVelocity = -Delta.X * 0.013
+			PitchVelocity = -Delta.Y * 0.013
+			LastPosition = Input.Position
+		end
+
+		if Input.UserInputType == Enum.UserInputType.MouseWheel then
+			Zoom = math.clamp(Zoom - Input.Position.Z * 0.85, MinZoom, MaxZoom)
+			UpdateCamera()
+		end
+	end)
+
+	-- Render loop
+	evenesce:Connect(v4.RenderStepped, function(dt)
+		if not IsRotating then
+			if ESPPreview.Spinning then
+				Yaw = Yaw + SpinSpeed * dt
+				YawVelocity = 0
+			else
+				Yaw = Yaw + YawVelocity
+				YawVelocity = YawVelocity * Damping
+				if math.abs(YawVelocity) < 0.00004 then YawVelocity = 0 end
+			end
+
+			Pitch = ClampPitch(Pitch + PitchVelocity)
+			PitchVelocity = PitchVelocity * Damping
+			if math.abs(PitchVelocity) < 0.00004 then PitchVelocity = 0 end
+		end
+
+		if ViewportModel and ViewportModel.PrimaryPart then
+			ViewportModel:SetPrimaryPartCFrame(CFrame.Angles(Pitch, Yaw, 0) + Vector3.new(0, 1.4, 0))
+		end
+	end)
+
+	UpdateCamera()
+
+	-- Public methods
+	function ESPPreview:SetVisibility(Bool)
+		Items.ESPPreview.Instance.Visible = Bool
+	end
+
+	function ESPPreview:SetText(Text)
+		ESPPreview.Name = tostring(Text)
+		Items.Text.Instance.Text = ESPPreview.Name
+	end
+
+	function ESPPreview:SetSpin(Bool)
+		SetSpinVisual(Bool)
+	end
+
+	Self.ESPPreview = ESPPreview
+	return ESPPreview
+end
 evenesce.Window = function(p284, p285)
 	local v502 = p285 or {}
 	local window = {
@@ -3870,7 +4195,7 @@ evenesce.Window = function(p284, p285)
 		Size = UDim2.fromOffset(evenesce.WindowWidth, evenesce.WindowHeight),
 		Visible = false,
 		Transparency = 1,
-		Clips = true,
+		Clips = false,
 		Color = "Background",
 		Round = 15,
 		Z = 1
@@ -5956,331 +6281,3 @@ end)
 getgenv().Evenesce = evenesce
 
 return getgenv().Evenesce
-
--- ==================== ESP PREVIEW / CHARACTER PREVIEW ====================
-evenesce.ESPPreview = function(Self, Params)
-	Params = Params or {}
-
-	local ESPPreview = {
-		Name = Params.Name or "Character Preview",
-		Window = Self,
-		Player = nil,
-		Spinning = false,
-		Items = {}
-	}
-
-	local BottomHeight = 34
-	local Items = {}
-
-	-- Main container (right side of window)
-	Items.ESPPreview = evenesce:Create("Frame", {
-		Parent = Self.Items.MainFrame.Instance,
-		Position = UDim2.new(1, 14, 0, 0),
-		Size = UDim2.fromOffset(215, 290),
-		BorderSizePixel = 0,
-		BackgroundColor3 = evenesce.Theme.Section,
-		ClipsDescendants = true
-	})
-	Items.ESPPreview:AddToTheme({ BackgroundColor3 = "Section" })
-
-	evenesce:Create("UICorner", {
-		Parent = Items.ESPPreview.Instance,
-		CornerRadius = UDim.new(0, 12)
-	})
-
-	evenesce:Create("UIStroke", {
-		Parent = Items.ESPPreview.Instance,
-		Color = evenesce.Theme.Line,
-		Thickness = 1,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	}):AddToTheme({ Color = "Line" })
-
-	-- Top bar
-	Items.Top = evenesce:Create("Frame", {
-		Parent = Items.ESPPreview.Instance,
-		Size = UDim2.new(1, 0, 0, 36),
-		BorderSizePixel = 0,
-		BackgroundColor3 = evenesce.Theme.Element
-	})
-	Items.Top:AddToTheme({ BackgroundColor3 = "Element" })
-
-	evenesce:Create("UICorner", {
-		Parent = Items.Top.Instance,
-		CornerRadius = UDim.new(0, 12)
-	})
-
-	-- Fill bottom of top bar so corners only show on top
-	evenesce:Create("Frame", {
-		Parent = Items.Top.Instance,
-		Position = UDim2.new(0, 0, 1, -12),
-		Size = UDim2.new(1, 0, 0, 12),
-		BorderSizePixel = 0,
-		BackgroundColor3 = evenesce.Theme.Element
-	}):AddToTheme({ BackgroundColor3 = "Element" })
-
-	Items.Text = evenesce:Create("TextLabel", {
-		Parent = Items.Top.Instance,
-		FontFace = evenesce.Font,
-		TextSize = 14,
-		TextColor3 = evenesce.Theme.Text,
-		Text = ESPPreview.Name,
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(14, 0),
-		Size = UDim2.new(1, -28, 1, 0),
-		TextXAlignment = Enum.TextXAlignment.Left
-	})
-	Items.Text:AddToTheme({ TextColor3 = "Text" })
-
-	-- Viewport area
-	Items.ViewportBackground = evenesce:Create("TextButton", {
-		Parent = Items.ESPPreview.Instance,
-		Text = "",
-		AutoButtonColor = false,
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(0, 36),
-		Size = UDim2.new(1, 0, 1, -(36 + BottomHeight)),
-		BorderSizePixel = 0
-	})
-
-	Items.Viewport = evenesce:Create("ViewportFrame", {
-		Parent = Items.ViewportBackground.Instance,
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		BorderSizePixel = 0,
-		Ambient = Color3.fromRGB(170, 170, 170),
-		LightColor = Color3.fromRGB(255, 255, 255)
-	})
-
-	-- Bottom bar
-	Items.Bottom = evenesce:Create("Frame", {
-		Parent = Items.ESPPreview.Instance,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(1, 0, 0, BottomHeight),
-		BorderSizePixel = 0,
-		BackgroundColor3 = evenesce.Theme.Element
-	})
-	Items.Bottom:AddToTheme({ BackgroundColor3 = "Element" })
-
-	evenesce:Create("UICorner", {
-		Parent = Items.Bottom.Instance,
-		CornerRadius = UDim.new(0, 12)
-	})
-
-	evenesce:Create("Frame", {
-		Parent = Items.Bottom.Instance,
-		Size = UDim2.new(1, 0, 0, 12),
-		BorderSizePixel = 0,
-		BackgroundColor3 = evenesce.Theme.Element
-	}):AddToTheme({ BackgroundColor3 = "Element" })
-
-	-- Spin toggle (custom native style)
-	local SpinToggle = evenesce:Create("TextButton", {
-		Parent = Items.Bottom.Instance,
-		Text = "",
-		AutoButtonColor = false,
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		BorderSizePixel = 0
-	})
-
-	local SpinLabel = evenesce:Create("TextLabel", {
-		Parent = SpinToggle.Instance,
-		FontFace = evenesce.Font,
-		TextSize = 13,
-		TextColor3 = evenesce.Theme.Text,
-		Text = "Spin",
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(14, 0),
-		Size = UDim2.new(1, -50, 1, 0),
-		TextXAlignment = Enum.TextXAlignment.Left
-	})
-	SpinLabel:AddToTheme({ TextColor3 = "Text" })
-
-	local SpinBox = evenesce:Create("Frame", {
-		Parent = SpinToggle.Instance,
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.fromOffset(18, 18),
-		BorderSizePixel = 0,
-		BackgroundColor3 = evenesce.Theme.ElementAlt
-	})
-	SpinBox:AddToTheme({ BackgroundColor3 = "ElementAlt" })
-
-	evenesce:Create("UICorner", {
-		Parent = SpinBox.Instance,
-		CornerRadius = UDim.new(0, 4)
-	})
-
-	evenesce:Create("UIStroke", {
-		Parent = SpinBox.Instance,
-		Color = evenesce.Theme.Line,
-		Thickness = 1
-	}):AddToTheme({ Color = "Line" })
-
-	local SpinCheck = evenesce:Create("Frame", {
-		Parent = SpinBox.Instance,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(10, 10),
-		BorderSizePixel = 0,
-		BackgroundColor3 = evenesce.Theme.Accent,
-		Visible = false
-	})
-	SpinCheck:AddToTheme({ BackgroundColor3 = "Accent" })
-
-	evenesce:Create("UICorner", {
-		Parent = SpinCheck.Instance,
-		CornerRadius = UDim.new(0, 3)
-	})
-
-	local function SetSpinVisual(State)
-		SpinCheck.Instance.Visible = State
-		ESPPreview.Spinning = State
-	end
-
-	SpinToggle:Connect("MouseButton1Click", function()
-		SetSpinVisual(not ESPPreview.Spinning)
-	end)
-
-	ESPPreview.Items = Items
-
-	-- ==================== Viewport Logic ====================
-	local Viewport = Items.Viewport
-	local ViewportCamera = Instance.new("Camera")
-	Viewport.Instance.CurrentCamera = ViewportCamera
-	ViewportCamera.CameraType = Enum.CameraType.Scriptable
-	ViewportCamera.Parent = Viewport.Instance
-
-	local ViewportModel
-	local Zoom = 6
-	local MinZoom, MaxZoom = 2.8, 16
-	local Yaw = math.rad(180)
-	local Pitch = 0
-	local YawVelocity, PitchVelocity = 0, 0
-	local Damping = 0.955
-	local Sensitivity = 0.65
-	local SpinSpeed = math.rad(42)
-	local IsRotating = false
-	local LastPosition
-
-	local function ClampPitch(v)
-		return math.clamp(v, math.rad(-75), math.rad(75))
-	end
-
-	local function UpdateCamera()
-		ViewportCamera.CFrame = CFrame.new(Vector3.new(0, 1.55, Zoom), Vector3.new(0, 1.15, 0))
-	end
-
-	local function SetupModel(Character)
-		if ViewportModel then
-			ViewportModel:Destroy()
-			ViewportModel = nil
-		end
-		if not Character then return end
-
-		Character.Archivable = true
-		ViewportModel = Character:Clone()
-		Character.Archivable = false
-
-		for _, v in ViewportModel:GetDescendants() do
-			if v:IsA("LocalScript") or v:IsA("Script") then
-				v:Destroy()
-			elseif v:IsA("BasePart") then
-				v.Anchored = true
-				v.CanCollide = false
-			end
-		end
-
-		local HRP = ViewportModel:FindFirstChild("HumanoidRootPart")
-		if HRP then
-			ViewportModel.PrimaryPart = HRP
-			ViewportModel:SetPrimaryPartCFrame(CFrame.Angles(0, math.rad(180), 0) + Vector3.new(0, 1.4, 0))
-		end
-
-		ViewportModel.Parent = Viewport.Instance
-		ESPPreview.Player = ViewportModel
-		UpdateCamera()
-	end
-
-	-- Load character
-	if LocalPlayer.Character then
-		SetupModel(LocalPlayer.Character)
-	end
-	evenesce:Connect(LocalPlayer.CharacterAdded, function(char)
-		task.wait(0.35)
-		SetupModel(char)
-	end)
-
-	-- Drag to rotate
-	Items.ViewportBackground:Connect("InputBegan", function(Input)
-		if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
-			IsRotating = true
-			LastPosition = Input.Position
-		end
-	end)
-
-	Items.ViewportBackground:Connect("InputEnded", function(Input)
-		if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
-			IsRotating = false
-		end
-	end)
-
-	Items.ViewportBackground:Connect("InputChanged", function(Input)
-		if (Input.UserInputType == Enum.UserInputType.MouseMovement or Input.UserInputType == Enum.UserInputType.Touch) and IsRotating and LastPosition then
-			local Delta = Input.Position - LastPosition
-			Yaw = Yaw - math.rad(Delta.X * Sensitivity)
-			Pitch = ClampPitch(Pitch - math.rad(Delta.Y * Sensitivity))
-			YawVelocity = -Delta.X * 0.013
-			PitchVelocity = -Delta.Y * 0.013
-			LastPosition = Input.Position
-		end
-
-		if Input.UserInputType == Enum.UserInputType.MouseWheel then
-			Zoom = math.clamp(Zoom - Input.Position.Z * 0.85, MinZoom, MaxZoom)
-			UpdateCamera()
-		end
-	end)
-
-	-- Render loop
-	evenesce:Connect(v4.RenderStepped, function(dt)
-		if not IsRotating then
-			if ESPPreview.Spinning then
-				Yaw = Yaw + SpinSpeed * dt
-				YawVelocity = 0
-			else
-				Yaw = Yaw + YawVelocity
-				YawVelocity = YawVelocity * Damping
-				if math.abs(YawVelocity) < 0.00004 then YawVelocity = 0 end
-			end
-
-			Pitch = ClampPitch(Pitch + PitchVelocity)
-			PitchVelocity = PitchVelocity * Damping
-			if math.abs(PitchVelocity) < 0.00004 then PitchVelocity = 0 end
-		end
-
-		if ViewportModel and ViewportModel.PrimaryPart then
-			ViewportModel:SetPrimaryPartCFrame(CFrame.Angles(Pitch, Yaw, 0) + Vector3.new(0, 1.4, 0))
-		end
-	end)
-
-	UpdateCamera()
-
-	-- Public methods
-	function ESPPreview:SetVisibility(Bool)
-		Items.ESPPreview.Instance.Visible = Bool
-	end
-
-	function ESPPreview:SetText(Text)
-		ESPPreview.Name = tostring(Text)
-		Items.Text.Instance.Text = ESPPreview.Name
-	end
-
-	function ESPPreview:SetSpin(Bool)
-		SetSpinVisual(Bool)
-	end
-
-	Self.ESPPreview = ESPPreview
-	return ESPPreview
-end
--- ========================================================================
